@@ -421,39 +421,6 @@
     <p id="hasilCariMenu"></p>
     <div id="menuKosong">😢 Produk tidak ditemukan.<br>Coba kata lain, contoh: ayam, baso, telur, pedas.</div>
     <div class="menu-grid">
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600" alt="Mie Tek Tek Ayam" onclick="bukaDetailStatis('Mie Tek Tek Ayam - Rp 18.000','Mie Tek Tek Ayam',18000,'Ayam suwir, sawi, bawang goreng','https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600',20)">
-        <h4>Mie Tek Tek Ayam</h4>
-        <div class="harga">Rp 18.000</div>
-        <div class="stok" id="stok-0">Stok: 20</div>
-        <span class="tag best">Best Seller</span>
-        <div class="menu-actions">
-          <button class="btn-checkout-menu" type="button" onclick="checkoutMenuStatis('Mie Tek Tek Ayam - Rp 18.000')">🛒 Checkout</button>
-          <button class="btn-keranjang" type="button" onclick="tambahKeranjangStatis('Mie Tek Tek Ayam - Rp 18.000',18000)">+ Keranjang</button>
-        </div>
-      </div>
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1552611052-33e04de081de?q=80&w=600" alt="Mie Tek Tek Pedas Baso" onclick="bukaDetailStatis('Mie Tek Tek Pedas Baso - Rp 20.000','Mie Tek Tek Pedas Baso',20000,'Baso sapi, sambal pedas, telur','https://images.unsplash.com/photo-1552611052-33e04de081de?q=80&w=600',20)">
-        <h4>Mie Tek Tek Pedas Baso</h4>
-        <div class="harga">Rp 20.000</div>
-        <div class="stok" id="stok-1">Stok: 20</div>
-        <span class="tag pedas">Pedas</span>
-        <div class="menu-actions">
-          <button class="btn-checkout-menu" type="button" onclick="checkoutMenuStatis('Mie Tek Tek Pedas Baso - Rp 20.000')">🛒 Checkout</button>
-          <button class="btn-keranjang" type="button" onclick="tambahKeranjangStatis('Mie Tek Tek Pedas Baso - Rp 20.000',20000)">+ Keranjang</button>
-        </div>
-      </div>
-      <div class="card">
-        <img src="https://images.unsplash.com/photo-1623341214825-9f4f963727da?q=80&w=600" alt="Mie Tek Tek Spesial Telur" onclick="bukaDetailStatis('Mie Tek Tek Spesial Telur - Rp 22.000','Mie Tek Tek Spesial Telur',22000,'Telur ceplok, sosis, topping komplit','https://images.unsplash.com/photo-1623341214825-9f4f963727da?q=80&w=600',20)">
-        <h4>Mie Tek Tek Spesial Telur</h4>
-        <div class="harga">Rp 22.000</div>
-        <div class="stok" id="stok-2">Stok: 20</div>
-        <span class="tag fav">Favorit</span>
-        <div class="menu-actions">
-          <button class="btn-checkout-menu" type="button" onclick="checkoutMenuStatis('Mie Tek Tek Spesial Telur - Rp 22.000')">🛒 Checkout</button>
-          <button class="btn-keranjang" type="button" onclick="tambahKeranjangStatis('Mie Tek Tek Spesial Telur - Rp 22.000',22000)">+ Keranjang</button>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -556,7 +523,7 @@
   </div>
   <div class="admin-tabs">
     <button class="admin-tab aktif" id="tabRingkasan" type="button" onclick="pindahTabAdmin('ringkasan')">Ringkasan</button>
-    <button class="admin-tab" id="tabMenu" type="button" onclick="pindahTabAdmin('menu')">Menu &amp; Stok</button>
+    <button class="admin-tab" id="tabMenu" type="button" onclick="pindahTabAdmin('menu')">Produk &amp; Stok</button>
     <button class="admin-tab" id="tabPesanan" type="button" onclick="pindahTabAdmin('pesanan')">Pesanan</button>
     <button class="admin-tab" id="tabPesan" type="button" onclick="pindahTabAdmin('pesan')">Pesan</button>
     <button class="admin-tab" id="tabCustomer" type="button" onclick="pindahTabAdmin('customer')">Customer</button>
@@ -598,7 +565,7 @@
     <div class="forum-head-teks">
       <h1 id="forumNamaToko">ANALOG KOMPUTER</h1>
       <p>● Online</p>
-      <small>Tanya Produk, Kualitas, atau kasih saran di sini</small>
+      <small>Tanya menu, rasa, ongkir, atau kasih saran di sini</small>
     </div>
   </div>
   <div class="forum-nama-bar">
@@ -696,9 +663,6 @@
     <label>Pilih Menu</label>
     <select id="ckMenu">
       <option value="">-- Klik untuk pilih menu --</option>
-      <option value="Mie Tek Tek Ayam - Rp 18.000">Mie Tek Tek Ayam - Rp 18.000</option>
-      <option value="Mie Tek Tek Pedas Baso - Rp 20.000">Mie Tek Tek Pedas Baso - Rp 20.000</option>
-      <option value="Mie Tek Tek Spesial Telur - Rp 22.000">Mie Tek Tek Spesial Telur - Rp 22.000</option>
     </select>
     <label>Porsi</label>
     <input id="ckPorsi" type="number" min="1" placeholder="Ketik jumlah porsi, contoh: 1 / 2 / 3">
@@ -1041,8 +1005,10 @@ function mapRow(r){
     harga: hargaNum,
     desk: r.deskripsi || r.desk || '-',
     foto: r.foto || r.foto_url || r.image_url || r.gambar || 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600',
+    fotos: (function(){ var f0 = r.foto || r.foto_url || r.image_url || r.gambar || ''; var out = []; try{ if(Array.isArray(r.fotos)){ out = r.fotos; } else if(typeof r.fotos === 'string' && r.fotos){ var pj = JSON.parse(r.fotos); if(Array.isArray(pj)){ out = pj; } } }catch(e){ out = []; } if(!out.length && f0){ out = [f0]; } return out; })(),
     stok: parseInt(r.stok ?? r.stock ?? 0)||0,
     diskon: Math.max(0, Math.min(100, parseInt(r.diskon) || 0)),
+    berat_gram: parseInt(r.berat_gram ?? r.beratGram ?? r.berat ?? 0) || 0,
     aktif: r.aktif !== false
   };
 }
@@ -1793,7 +1759,7 @@ async function renderAdminDashboard(){
   });
   document.getElementById('adminPanelRingkasan').innerHTML =
     '<div class="admin-stat-grid">' +
-    '<div class="admin-stat"><small>Total Menu</small><b>' + totalMenu + '</b><span>Menu aktif di katalog</span></div>' +
+    '<div class="admin-stat"><small>Total Produk</small><b>' + totalMenu + '</b><span>Produk aktif di katalog</span></div>' +
     '<div class="admin-stat"><small>Stok Habis</small><b>' + stokHabis + '</b><span>Perlu restok segera</span></div>' +
     '<div class="admin-stat"><small>Stok Menipis</small><b>' + stokMenipis + '</b><span>Sisa 1 - 5 porsi</span></div>' +
        '<div class="admin-stat"><small>Pesan Customer</small><b>' + pesanCustomer + '</b><span>Dari total ' + pesanMasuk + ' pesan forum</span></div>' +
@@ -1801,27 +1767,29 @@ async function renderAdminDashboard(){
     '<div class="admin-stat"><small>Total Customer</small><b>' + adminCustomers.length + '</b><span>Dihitung dari No WA yang unik</span></div>' +
     '<div class="admin-stat"><small>Omzet (Semua Pesanan)</small><b>Rp ' + adminPesanan.filter(function(p){ return p.status !== 'Dibatalkan'; }).reduce(function(a,p){ return a + (parseInt(p.total_bayar)||0); }, 0).toLocaleString('id-ID') + '</b><span>Tidak termasuk yang Dibatalkan</span></div>' +
     '</div>' +
-    '<div class="admin-card"><h2>Perlu Perhatian Hari Ini</h2><p>Stok habis dan stok menipis dihitung dari data menu Supabase yang sama dengan katalog customer.</p>' +
-     (stokHabis > 0 ? '<div class="admin-empty" style="text-align:left;">Ada ' + stokHabis + ' menu stok habis. Cek tab Menu &amp; Stok, lalu klik +10 Stok.</div>' : '<div class="admin-empty" style="text-align:left;">Semua menu masih ada stoknya. Bagus.</div>') +
+     '<div class="admin-card"><h2>Perlu Perhatian Hari Ini</h2><p>Stok habis dan stok menipis dihitung dari data produk Supabase yang sama dengan katalog customer.</p>' +
+      (stokHabis > 0 ? '<div class="admin-empty" style="text-align:left;">Ada ' + stokHabis + ' produk stok habis. Cek tab Produk &amp; Stok, lalu klik +10 Stok.</div>' : '<div class="admin-empty" style="text-align:left;">Semua produk masih ada stoknya. Bagus.</div>') +
     '</div>';
-    var htmlMenu = '<div class="admin-card"><h2>Tambah Menu Baru</h2><p>Menu baru langsung tampil di katalog customer setelah disimpan.</p>' +
-    '<div class="admin-form"><label>Nama Menu</label><input id="adminBaruNama" type="text" placeholder="Contoh: Mie Tek Tek Sosis">' +
+    var htmlMenu = '<div class="admin-card"><h2>Tambah Produk Baru</h2><p>Produk baru langsung tampil di katalog customer setelah disimpan.</p>' +
+    '<div class="admin-form"><label>Nama Produk</label><input id="adminBaruNama" type="text" placeholder="Contoh: PC, Laptop">' +
     '<label>Harga (angka saja, contoh: 25000)</label><input id="adminBaruHarga" type="number" min="1" placeholder="25000">' +
-    '<label>Deskripsi</label><input id="adminBaruDesk" type="text" placeholder="Contoh: Sosis, telur, sawi">' +
-    '<label>Foto Menu (dari HP / Laptop)</label><input id="adminBaruFoto" type="file" accept="image/*" onchange="previewFotoAdmin(this)">' +
-    '<img id="previewAdminFoto" style="display:none;width:100%;height:140px;object-fit:cover;border-radius:10px;margin-top:8px;">' +
+    '<label>Deskripsi</label><textarea id="adminBaruDesk" maxlength="10000" rows="6" placeholder="Contoh: PC, Laptop, Dll - Maks 10000 karakter" style="width:100%;min-height:140px;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:15px;resize:vertical;box-sizing:border-box;"></textarea><small style="color:#888;font-size:12px;">Maks 10000 karakter.</small>' +
+    '<label>Foto Produk (dari HP / Laptop) - Minimal 1, Maksimal 5. Foto pertama = Foto Utama.</label><input id="adminBaruFoto" type="file" accept="image/*" multiple onchange="previewFotoAdmin(this)">' +
+    '<div id="previewAdminFotos" style="display:none;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>' +
+    '<small style="color:#888;font-size:12px;">Pilih 1 sampai 5 foto. Kalau pilih lebih dari 1, foto akan slide otomatis di halaman khusus Produk.</small>' +
     '<label>Stok Awal</label><input id="adminBaruStok" type="number" min="0" placeholder="20">' +
     '<label>Discount (% , 0-100, kosongkan = 0)</label><input id="adminBaruDiskon" type="number" min="0" max="100" placeholder="0">' +
-    '<button class="btn-utama hijau" type="button" onclick="tambahMenuAdmin()" style="margin-top:14px;">Upload Menu</button></div></div>';
-  htmlMenu += '<div class="admin-card"><h2>Menu &amp; Stok</h2><p>Menu nonaktif tidak tampil di katalog dan tidak bisa dipesan, tapi datanya tidak hilang.</p>';
+    '<label>Berat Gram (angka saja, contoh: 500)</label><input id="adminBaruBerat" type="number" min="0" placeholder="Contoh: 500"><small style="color:#888;font-size:12px;">Untuk dasar estimasi ongkos kirim. Tidak tampil di Beranda / tabel Produk & Stok / Profil Toko.</small>' +
+    '<button id="btnUploadProdukAdmin" class="btn-utama hijau" type="button" onclick="tambahMenuAdmin()" style="margin-top:14px;">Upload Produk</button><button id="btnBatalEditAdmin" class="btn-utama" type="button" onclick="batalEditAdmin()" style="margin-top:8px;background:#eee;color:#222;">Batal Edit - Kembali ke Tambah Baru</button></div></div>';
+   htmlMenu += '<div class="admin-card"><h2>Produk &amp; Stok</h2><p>Produk nonaktif tidak tampil di katalog dan tidak bisa dipesan, tapi datanya tidak hilang.</p>';
   if(!menus.length){
-    htmlMenu += '<div class="admin-empty">Menu belum termuat. Refresh halaman, lalu login admin lagi.</div>';
+     htmlMenu += '<div class="admin-empty">Produk belum termuat. Refresh halaman, lalu login admin lagi.</div>';
   } else {
-   htmlMenu += '<table class="admin-table"><tr><th>Menu</th><th>Harga</th><th>Discount</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>';
+    htmlMenu += '<table class="admin-table"><tr><th>Produk</th><th>Harga</th><th>Discount</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>';
     menus.forEach(function(m){
       var stok = m.stok || 0;
       var badge = m.aktif === false ? '<span class="admin-badge habis">Nonaktif</span>' : (stok <= 0 ? '<span class="admin-badge habis">Habis</span>' : (stok <= 5 ? '<span class="admin-badge menipis">Menipis</span>' : '<span class="admin-badge aktif">Tersedia</span>'));
-      htmlMenu += '<tr><td><b>' + (m.namaOnly || m.nama || '-') + '</b><br><small style="color:#888;">' + (m.desk || '-') + '</small></td><td>Rp ' + (m.harga||0).toLocaleString('id-ID') + '</td><td>' + ((m.diskon || 0) > 0 ? (m.diskon + '%') : '-') + '</td><td>' + stok + '</td><td>' + badge + '</td><td>' +
+      htmlMenu += '<tr><td><div style="display:flex;gap:10px;align-items:center;"><img src="' + (m.foto || '') + '" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:10px;flex-shrink:0;"><b>' + (m.namaOnly || m.nama || '-') + '</b></div></td><td>Rp ' + (m.harga||0).toLocaleString('id-ID') + '</td><td>' + ((m.diskon || 0) > 0 ? (m.diskon + '%') : '-') + '</td><td>' + stok + '</td><td>' + badge + '</td><td>' +
       '<button class="admin-btn-kecil" type="button" onclick="tambahStokAdmin(' + m.id + ', 10)">+10 Stok</button>' +
       '<button class="admin-btn-kecil" type="button" onclick="tambahStokAdmin(' + m.id + ', -1)">-1 Stok</button><br>' +
       '<button class="admin-btn-kecil" type="button" onclick="ubahMenuAdmin(' + m.id + ')">Ubah</button>' +
@@ -1995,34 +1963,99 @@ async function renderAdminDashboard(){
   pindahTabAdmin(adminTabAktif, true);
 }
 var fotoAdminFile = null;
+var fotoAdminFiles = [];
+var adminEditId = null;
+var adminEditFotoLama = [];
+function batalEditAdmin(){
+  adminEditId = null;
+  adminEditFotoLama = [];
+  fotoAdminFiles = [];
+  fotoAdminFile = null;
+  var elNama = document.getElementById('adminBaruNama'); if(elNama){ elNama.value = ''; }
+  var elHarga = document.getElementById('adminBaruHarga'); if(elHarga){ elHarga.value = ''; }
+  var elDesk = document.getElementById('adminBaruDesk'); if(elDesk){ elDesk.value = ''; }
+  var elStok = document.getElementById('adminBaruStok'); if(elStok){ elStok.value = ''; }
+  var elDiskon = document.getElementById('adminBaruDiskon'); if(elDiskon){ elDiskon.value = ''; }
+  var elBerat = document.getElementById('adminBaruBerat'); if(elBerat){ elBerat.value = ''; }
+  var elFoto = document.getElementById('adminBaruFoto'); if(elFoto){ elFoto.value = ''; }
+  var pv = document.getElementById('previewAdminFotos'); if(pv){ pv.innerHTML = ''; pv.style.display = 'none'; }
+  var btnUpload = document.getElementById('btnUploadProdukAdmin'); if(btnUpload){ btnUpload.textContent = 'Upload Produk'; }
+}
 function previewFotoAdmin(input){
-  var file = input.files[0];
-  if(!file){ fotoAdminFile = null; return; }
-  fotoAdminFile = file;
-  var pv = document.getElementById('previewAdminFoto');
-  if(pv){ pv.src = URL.createObjectURL(file); pv.style.display = 'block'; }
+  var files = Array.prototype.slice.call(input.files || []);
+  if(!files.length){ return; }
+  var gabung = (fotoAdminFiles || []).concat(files);
+  if(gabung.length > 5){ alert('Maksimal 5 foto. Hanya 5 foto pertama yang dipakai.'); gabung = gabung.slice(0, 5); }
+  fotoAdminFiles = gabung;
+  fotoAdminFile = gabung[0];
+  input.value = '';
+  renderPreviewAdminFotos();
+}
+function renderPreviewAdminFotos(){
+  var pv = document.getElementById('previewAdminFotos');
+  if(!pv){ return; }
+  var daftarTampil = [];
+  var sedangEditFoto = (typeof adminEditId !== 'undefined' && adminEditId && (!fotoAdminFiles || !fotoAdminFiles.length));
+  if(sedangEditFoto && typeof adminEditFotoLama !== 'undefined' && adminEditFotoLama.length){ daftarTampil = adminEditFotoLama; }
+  else { daftarTampil = fotoAdminFiles || []; }
+  if(!daftarTampil.length){ pv.innerHTML = ''; pv.style.display = 'none'; return; }
+  pv.innerHTML = daftarTampil.map(function(f, i){
+    var srcFoto = (typeof f === 'string') ? f : URL.createObjectURL(f);
+    return '<div style="position:relative;"><img src="' + srcFoto + '" style="width:70px;height:70px;object-fit:cover;border-radius:10px;"><span style="position:absolute;left:4px;top:4px;background:#2E7D32;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;">' + (i === 0 ? 'Utama' : (i + 1)) + '</span><button type="button" onclick="hapusFotoAdmin(' + i + ')" style="position:absolute;right:-6px;top:-6px;width:22px;height:22px;border:0;border-radius:999px;background:#D32F2F;color:#fff;font-size:13px;font-weight:800;line-height:1;cursor:pointer;">×</button></div>';
+  }).join('');
+  pv.style.display = 'flex';
+}
+function hapusFotoAdmin(idx){
+  var sedangEditFotoHapus = (typeof adminEditId !== 'undefined' && adminEditId && (!fotoAdminFiles || !fotoAdminFiles.length));
+  if(sedangEditFotoHapus && typeof adminEditFotoLama !== 'undefined'){ adminEditFotoLama.splice(idx, 1); }
+  else { fotoAdminFiles.splice(idx, 1); fotoAdminFile = fotoAdminFiles.length ? fotoAdminFiles[0] : null; }
+  var elFotoHapus = document.getElementById('adminBaruFoto'); if(elFotoHapus){ elFotoHapus.value = ''; }
+  renderPreviewAdminFotos();
 }
 async function tambahMenuAdmin(){
   var nama = document.getElementById('adminBaruNama').value.trim();
   var harga = parseInt(document.getElementById('adminBaruHarga').value) || 0;
-  var desk = document.getElementById('adminBaruDesk').value.trim() || '-';
+  var desk = (document.getElementById('adminBaruDesk').value || '').trim().slice(0,10000) || '-';
   var stok = parseInt(document.getElementById('adminBaruStok').value) || 0;
   var diskon = Math.max(0, Math.min(100, parseInt(document.getElementById('adminBaruDiskon').value) || 0));
-  if(!nama || !harga){ alert('Isi Nama Menu dan Harga dulu'); return; }
-  var fotoUrl = 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600';
-  if(fotoAdminFile){
-    var fileName = Date.now() + '-' + fotoAdminFile.name.replace(/\s+/g,'-');
-    var up = await supabaseClient.storage.from('menu-foto').upload(fileName, fotoAdminFile);
-    if(up.error){ alert('Gagal upload foto: ' + up.error.message); return; }
-    var pub = supabaseClient.storage.from('menu-foto').getPublicUrl(fileName);
-    fotoUrl = pub.data.publicUrl;
+  var beratGram = parseInt(document.getElementById('adminBaruBerat').value) || 0;
+  if(beratGram < 0){ beratGram = 0; }
+  if(!nama || !harga){ alert('Isi Nama Produk dan Harga dulu'); return; }
+  var sedangEdit = !!adminEditId;
+  if(!sedangEdit && !fotoAdminFiles.length){ alert('Pilih minimal 1 foto produk (maksimal 5).'); return; }
+  if(sedangEdit && !fotoAdminFiles.length && !adminEditFotoLama.length){ alert('Pilih minimal 1 foto produk (maksimal 5).'); return; }
+  var fotoUrl = sedangEdit ? (adminEditFotoLama[0] || 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600') : 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600';
+  var fotoUrls = sedangEdit ? adminEditFotoLama.slice() : [];
+  if(fotoAdminFiles.length){
+    fotoUrls = [];
+    for(var fi = 0; fi < fotoAdminFiles.length; fi++){
+      var fileName = Date.now() + '-' + fi + '-' + fotoAdminFiles[fi].name.replace(/\s+/g,'-');
+      var up = await supabaseClient.storage.from('menu-foto').upload(fileName, fotoAdminFiles[fi]);
+      if(up.error){ alert('Gagal upload foto ke-' + (fi + 1) + ': ' + up.error.message); return; }
+      var pub = supabaseClient.storage.from('menu-foto').getPublicUrl(fileName);
+      fotoUrls.push(pub.data.publicUrl);
+    }
   }
-  var res = await supabaseClient.from('menus').insert([{id:Date.now(), nama:nama, harga:harga, desk:desk, foto:fotoUrl, stok:stok, diskon:diskon, aktif:true}]).select().single();
-  if(res.error){ alert('Gagal simpan menu: ' + res.error.message); return; }
+  if(fotoUrls.length){ fotoUrl = fotoUrls[0]; }
+  var res = null;
+  if(sedangEdit){
+    res = await supabaseClient.from('menus').update({nama:nama, harga:harga, desk:desk, foto:fotoUrl, fotos:JSON.stringify(fotoUrls), stok:stok, diskon:diskon, berat_gram:beratGram}).eq('id', adminEditId);
+    if(res.error && String(res.error.message || '').indexOf('berat_gram') >= 0){ res = await supabaseClient.from('menus').update({nama:nama, harga:harga, desk:desk, foto:fotoUrl, fotos:JSON.stringify(fotoUrls), stok:stok, diskon:diskon}).eq('id', adminEditId); alert('Kolom berat_gram belum ada di Supabase. Jalankan PATCH 0 dulu, lalu Simpan Perubahan lagi. Untuk simpan ini berat belum tersimpan.'); }
+    else if(res.error && String(res.error.message || '').indexOf('fotos') >= 0){ res = await supabaseClient.from('menus').update({nama:nama, harga:harga, desk:desk, foto:fotoUrl, stok:stok, diskon:diskon, berat_gram:beratGram}).eq('id', adminEditId); }
+  } else {
+    res = await supabaseClient.from('menus').insert([{id:Date.now(), nama:nama, harga:harga, desk:desk, foto:fotoUrl, fotos:JSON.stringify(fotoUrls), stok:stok, diskon:diskon, berat_gram:beratGram, aktif:true}]).select().single();
+    if(res.error && String(res.error.message || '').indexOf('berat_gram') >= 0){ res = await supabaseClient.from('menus').insert([{id:Date.now(), nama:nama, harga:harga, desk:desk, foto:fotoUrl, fotos:JSON.stringify(fotoUrls), stok:stok, diskon:diskon, aktif:true}]).select().single(); alert('Kolom berat_gram belum ada di Supabase. Jalankan PATCH 0 dulu, lalu upload ulang. Untuk produk ini berat belum tersimpan.'); }
+    else if(res.error && String(res.error.message || '').indexOf('fotos') >= 0){ res = await supabaseClient.from('menus').insert([{id:Date.now(), nama:nama, harga:harga, desk:desk, foto:fotoUrl, stok:stok, diskon:diskon, berat_gram:beratGram, aktif:true}]).select().single(); alert('Kolom fotos belum ada di Supabase. Jalankan PATCH 0 dulu, lalu upload ulang. Untuk produk ini hanya foto utama yang tersimpan.'); }
+  }
+  if(res.error){ alert('Gagal simpan Produk: ' + res.error.message); return; }
+  var pesanSuksesEdit = sedangEdit ? 'Produk berhasil diubah' : 'Produk baru berhasil ditambah';
   fotoAdminFile = null;
+  fotoAdminFiles = [];
+  adminEditId = null;
+  adminEditFotoLama = [];
   await loadMenus();
   renderAdminDashboard();
-  alert('Menu baru berhasil ditambah');
+  alert('Produk baru berhasil ditambah');
 }
 async function tambahStokAdmin(id, delta){
   var m = daftarMenu.find(function(x){ return x.id === id; });
@@ -2033,49 +2066,43 @@ async function tambahStokAdmin(id, delta){
   await loadMenus();
   renderAdminDashboard();
 }
-async function ubahMenuAdmin(id){
+function ubahMenuAdmin(id){
   var m = daftarMenu.find(function(x){ return x.id === id; });
   if(!m){ return; }
-  var namaBaru = prompt('Nama Menu:', m.namaOnly || '');
-  if(namaBaru === null){ return; }
-  namaBaru = namaBaru.trim();
-  if(!namaBaru){ alert('Nama Menu tidak boleh kosong'); return; }
-  var hargaBaru = prompt('Harga (angka saja, contoh: 25000):', String(m.harga || 0));
-  if(hargaBaru === null){ return; }
-  hargaBaru = parseInt(hargaBaru) || 0;
-  if(!hargaBaru){ alert('Harga harus angka, minimal 1'); return; }
-  var deskBaru = prompt('Deskripsi:', m.desk || '');
-  if(deskBaru === null){ return; }
-  var stokBaru = prompt('Stok (angka):', String(m.stok || 0));
-  if(stokBaru === null){ return; }
-  stokBaru = parseInt(stokBaru) || 0;
-  var diskonBaru = prompt('Discount (% , 0-100, 0 = tanpa diskon):', String(m.diskon || 0));
-  if(diskonBaru === null){ return; }
-  diskonBaru = Math.max(0, Math.min(100, parseInt(diskonBaru) || 0));
-  var res = await supabaseClient.from('menus').update({nama: namaBaru, harga: hargaBaru, desk: deskBaru.trim() || '-', stok: stokBaru, diskon: diskonBaru}).eq('id', id);
-  if(res.error){ alert('Gagal ubah menu: ' + res.error.message); return; }
-  await loadMenus();
-  renderAdminDashboard();
-  alert('Menu berhasil diubah');
+  adminEditId = m.id;
+  adminEditFotoLama = (Array.isArray(m.fotos) && m.fotos.length) ? m.fotos.slice() : [m.foto];
+  fotoAdminFiles = [];
+  fotoAdminFile = null;
+  document.getElementById('adminBaruNama').value = m.namaOnly || '';
+  document.getElementById('adminBaruHarga').value = String(m.harga || 0);
+  document.getElementById('adminBaruDesk').value = (m.desk === '-' ? '' : (m.desk || ''));
+  document.getElementById('adminBaruStok').value = String(m.stok || 0);
+  document.getElementById('adminBaruDiskon').value = String(m.diskon || 0);
+  var elBeratEdit = document.getElementById('adminBaruBerat'); if(elBeratEdit){ elBeratEdit.value = String(m.berat_gram || m.beratGram || 0); }
+  var elFotoEdit = document.getElementById('adminBaruFoto'); if(elFotoEdit){ elFotoEdit.value = ''; }
+  renderPreviewAdminFotos();
+  var btnUploadEdit = document.getElementById('btnUploadProdukAdmin'); if(btnUploadEdit){ btnUploadEdit.textContent = 'Simpan Perubahan'; }
+  pindahTabAdmin('menu');
+  setTimeout(function(){ var formEdit = document.getElementById('adminBaruNama'); if(formEdit){ formEdit.scrollIntoView({behavior:'smooth', block:'center'}); formEdit.focus(); } }, 100);
 }
 async function toggleAktifMenuAdmin(id){
   var m = daftarMenu.find(function(x){ return x.id === id; });
   if(!m){ return; }
   var aktifBaru = m.aktif === false ? true : false;
   var res = await supabaseClient.from('menus').update({aktif: aktifBaru}).eq('id', id);
-  if(res.error){ alert('Gagal ubah status menu: ' + res.error.message); return; }
+  if(res.error){ alert('Gagal ubah status Produk: ' + res.error.message); return; }
   await loadMenus();
   renderAdminDashboard();
 }
 async function hapusMenuAdmin(id){
   var m = daftarMenu.find(function(x){ return x.id === id; });
   if(!m){ return; }
-  if(!confirm('Hapus menu "' + (m.namaOnly || m.nama) + '"? Menu yang sudah dihapus tidak bisa dikembalikan.')){ return; }
+  if(!confirm('Hapus Produk "' + (m.namaOnly || m.nama) + '"? Produk yang sudah dihapus tidak bisa dikembalikan.')){ return; }
   var res = await supabaseClient.from('menus').delete().eq('id', id);
-  if(res.error){ alert('Gagal hapus menu: ' + res.error.message); return; }
+  if(res.error){ alert('Gagal hapus Produk: ' + res.error.message); return; }
   await loadMenus();
   renderAdminDashboard();
-  alert('Menu berhasil dihapus');
+  alert(pesanSuksesEdit);
 }
 async function balasPesanAdmin(idPesan){
   var el = document.getElementById('balasPesan-' + idPesan);
@@ -2323,14 +2350,29 @@ function checkoutDariKeranjang(){
 }
 var detailIndex = -1;
 var detailStatisData = null;
-function tampilHalamanDetail(namaOnly,harga,desk,foto,stok){
-  document.getElementById('detailFoto').src = foto;
+function tampilHalamanDetail(namaOnly,harga,desk,foto,stok,fotos,beratGram){
+  var daftarFotoDetail = (Array.isArray(fotos) && fotos.length) ? fotos.filter(function(f, i, arr){ return f && arr.indexOf(f) === i; }) : [foto];
+  var detailFotoIdx = 0;
+  if(detailFotoInterval){ clearInterval(detailFotoInterval); detailFotoInterval = null; }
+  document.getElementById('detailFoto').src = daftarFotoDetail[0];
+  var detailTitik = document.getElementById('detailFotoTitik');
+  if(!detailTitik){ detailTitik = document.createElement('div'); detailTitik.id = 'detailFotoTitik'; detailTitik.style.cssText = 'display:flex;gap:6px;justify-content:center;margin:8px 0 0;'; var detailFotoEl = document.getElementById('detailFoto'); detailFotoEl.parentNode.insertBefore(detailTitik, detailFotoEl.nextSibling); }
+  detailTitik.innerHTML = daftarFotoDetail.map(function(f, i){ return '<span data-foto-idx="' + i + '" style="width:8px;height:8px;border-radius:999px;display:inline-block;background:' + (i === 0 ? '#222' : '#ddd') + ';cursor:pointer;"></span>'; }).join('');
+  detailTitik.querySelectorAll('span').forEach(function(s){ s.onclick = function(){ detailFotoIdx = parseInt(s.getAttribute('data-foto-idx')) || 0; document.getElementById('detailFoto').src = daftarFotoDetail[detailFotoIdx]; detailTitik.querySelectorAll('span').forEach(function(s2, j){ s2.style.background = (j === detailFotoIdx ? '#222' : '#ddd'); }); }; });
+  if(daftarFotoDetail.length > 1){ detailFotoInterval = setInterval(function(){ detailFotoIdx = (detailFotoIdx + 1) % daftarFotoDetail.length; document.getElementById('detailFoto').src = daftarFotoDetail[detailFotoIdx]; detailTitik.querySelectorAll('span').forEach(function(s2, j){ s2.style.background = (j === detailFotoIdx ? '#222' : '#ddd'); }); }, 2500); }
   document.getElementById('detailNama').textContent = namaOnly;
   document.getElementById('detailHarga').textContent = 'Rp ' + (harga||0).toLocaleString('id-ID');
   var stokEl = document.getElementById('detailStok');
   stokEl.textContent = 'Stok: ' + stok + (stok<=0 ? ' (Habis)' : ' (Tersedia)');
   stokEl.className = 'detail-stok-full' + (stok<=0 ? ' habis' : '');
-  document.getElementById('detailDesk').textContent = desk || '-';
+  var beratDetail = parseInt(beratGram) || 0;
+  var beratEl = document.getElementById('detailBerat');
+  if(!beratEl){ beratEl = document.createElement('div'); beratEl.id = 'detailBerat'; beratEl.className = 'detail-stok-full'; beratEl.style.color = '#555'; stokEl.parentNode.insertBefore(beratEl, stokEl.nextSibling); }
+  if(beratDetail > 0){ beratEl.textContent = 'Berat: ' + beratDetail.toLocaleString('id-ID') + ' gram • Dasar estimasi ongkos kirim'; beratEl.style.display = 'block'; } else { beratEl.textContent = ''; beratEl.style.display = 'none'; }
+  var detailDeskEl = document.getElementById('detailDesk');
+  detailDeskEl.textContent = desk || '-';
+  detailDeskEl.style.whiteSpace = 'pre-line';
+  detailDeskEl.style.wordBreak = 'break-word';
   document.getElementById('detailQty').value = 1;
   document.getElementById('detailQty').max = stok > 0 ? stok : 1;
   document.querySelector('.wrapper').style.display = 'none';
@@ -2346,19 +2388,21 @@ function tampilHalamanDetail(namaOnly,harga,desk,foto,stok){
   document.getElementById('halamanDetail').style.display = 'block';
   window.scrollTo(0,0);
 }
+var detailFotoInterval = null;
 function bukaDetail(i){
   var m = daftarMenu[i];
   if(!m){ alert('Menu tidak ditemukan, refresh halaman dulu'); return; }
   detailIndex = i;
   detailStatisData = null;
-   tampilHalamanDetail(m.namaOnly, hargaDiskonMenu(m), m.desk, m.foto, m.stok);
+   tampilHalamanDetail(m.namaOnly, hargaDiskonMenu(m), m.desk, m.foto, m.stok, m.fotos, m.berat_gram);
 }
 function bukaDetailStatis(namaLengkap,namaOnly,harga,desk,foto,stok){
   detailIndex = -1;
   detailStatisData = {nama:namaLengkap, namaOnly:namaOnly, harga:harga};
-  tampilHalamanDetail(namaOnly, harga, desk, foto, stok);
+  tampilHalamanDetail(namaOnly, harga, desk, foto, stok, [foto], 0);
 }
 function kembaliKeKatalog(){
+  if(detailFotoInterval){ clearInterval(detailFotoInterval); detailFotoInterval = null; }
   document.getElementById('halamanDetail').style.display = 'none';
   document.querySelector('.wrapper').style.display = 'block';
   document.getElementById('menu').scrollIntoView({behavior:'smooth'});
@@ -2566,9 +2610,6 @@ function tampilStok(){
   }
 }
 var daftarMenuCadangan=[
-  {id:-1,nama:'Mie Tek Tek Ayam',harga:18000,desk:'Ayam suwir, sawi, bawang goreng',foto:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600',stok:20},
-  {id:-2,nama:'Mie Tek Tek Pedas Baso',harga:20000,desk:'Baso sapi, sambal pedas, telur',foto:'https://images.unsplash.com/photo-1552611052-33e04de081de?q=80&w=600',stok:20},
-  {id:-3,nama:'Mie Tek Tek Spesial Telur',harga:22000,desk:'Telur ceplok, sosis, topping komplit',foto:'https://images.unsplash.com/photo-1623341214825-9f4f963727da?q=80&w=600',stok:20}
 ].map(mapRow);
 async function loadMenus(){
   var res = await supabaseClient.from('menus').select('*').order('id',{ascending:true});
@@ -2795,13 +2836,13 @@ function mulaiRealtimePesananAdmin(){
   try{
     channelPesananAdmin = supabaseClient.channel('pesanan-admin-realtime').on('postgres_changes', {event:'*', schema:'public', table:'pesanan'}, async function(){
       var dash = document.getElementById('halamanAdminDashboard');
-      if(dash && dash.style.display === 'block'){ if(adminSedangMengetik()){ return; } var snap = simpanIsianAdmin(); await loadMenus(); renderAdminDashboard(); pulihkanIsianAdmin(snap); }
+      if(dash && dash.style.display === 'block'){ if(adminSedangMengetik()){ return; } if(typeof fotoAdminFiles !== 'undefined' && fotoAdminFiles.length){ return; } var snap = simpanIsianAdmin(); await loadMenus(); renderAdminDashboard(); pulihkanIsianAdmin(snap); }
     }).subscribe();
   }catch(e){}
   if(!intervalPesananAdmin){
     intervalPesananAdmin = setInterval(async function(){
       var dash2 = document.getElementById('halamanAdminDashboard');
-  if(dash2 && dash2.style.display === 'block'){ if(adminSedangMengetik()){ return; } var snap2 = simpanIsianAdmin(); await loadMenus(); renderAdminDashboard(); pulihkanIsianAdmin(snap2); }
+  if(dash2 && dash2.style.display === 'block'){ if(adminSedangMengetik()){ return; } if(typeof fotoAdminFiles !== 'undefined' && fotoAdminFiles.length){ return; } var elFotoBaru = document.getElementById('adminBaruFoto'); if(elFotoBaru && elFotoBaru.files && elFotoBaru.files.length){ return; } var snap2 = simpanIsianAdmin(); await loadMenus(); renderAdminDashboard(); pulihkanIsianAdmin(snap2); }
     }, 5000);
   }
 }
