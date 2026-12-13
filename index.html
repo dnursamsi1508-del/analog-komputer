@@ -227,7 +227,7 @@
   footer{background:#C62828;color:#fff;padding:30px;}
   .footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;}
   .footer-grid a{color:#FFECB3;text-decoration:none;}
-  .map{width:250px;height:120px;border-radius:10px;}
+  .map{width:100%;min-width:260px;height:220px;border-radius:10px;display:block;border:0;}
   
 #halamanCheckout{display:none;max-width:640px;margin:0 auto;padding:20px 16px 40px;background:#FFF8E1;min-height:100vh;}
 .checkout-head{margin:6px 0 16px;text-align:left;}
@@ -433,7 +433,7 @@
         <p>📍 <span id="footerAlamatToko" style="cursor:default;">Perumahan Grand Rajasanagara R1-162, Buah Batu</span></p>
       </div>
        <div>
-        <iframe id="petaToko" class="map" src="https://www.google.com/maps?q=Perumahan%20Grand%20Rajasanagara%20Buah%20Batu%20Bandung&output=embed" style="border:0;" loading="lazy" allowfullscreen></iframe>
+        <iframe id="petaToko" class="map" title="Peta Lokasi Toko" src="https://maps.google.com/maps?q=Bandung%20Elektronik%20Center%20BEC%20Kota%20Bandung&z=16&ie=UTF8&iwloc=&output=embed" style="border:0;" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
         <div style="text-align:center;margin-top:6px;"><a id="bukaMapsToko" href="https://maps.app.goo.gl/5ng2FMF69AYzY9cc9?g_st=aw" target="_blank">Buka di Google Maps ➤</a></div>
       </div>
     </div>
@@ -565,7 +565,7 @@
     <div class="forum-head-teks">
       <h1 id="forumNamaToko">ANALOG KOMPUTER</h1>
       <p>● Online</p>
-      <small>Tanya Produk, Kualitas, atau kasih saran di sini</small>
+      <small>Tanya menu, rasa, ongkir, atau kasih saran di sini</small>
     </div>
   </div>
   <div class="forum-nama-bar">
@@ -1638,7 +1638,7 @@ if(sosIg){ if(tokoPengaturan.instagram){ sosIg.href = tokoPengaturan.instagram; 
   var alamatEl = document.getElementById('footerAlamatToko');
   if(alamatEl){ alamatEl.textContent = tokoPengaturan.alamat; }
   var petaEl = document.getElementById('petaToko');
-  if(petaEl){ petaEl.src = 'https://www.google.com/maps?q=' + encodeURIComponent(tokoPengaturan.alamat || tokoPengaturan.nama_toko || '') + '&output=embed'; }
+  if(petaEl){ var alamatPeta = (tokoPengaturan.alamat || tokoPengaturan.nama_toko || 'Bandung Elektronik Center BEC Kota Bandung'); if(alamatPeta.indexOf('Bandung') < 0){ alamatPeta = alamatPeta + ', Bandung'; } var srcPetaBaru = 'https://maps.google.com/maps?q=' + encodeURIComponent(alamatPeta) + '&z=16&ie=UTF8&iwloc=&output=embed'; if(petaEl.src !== srcPetaBaru){ petaEl.src = srcPetaBaru; } }
   var bukaMapsEl = document.getElementById('bukaMapsToko');
   if(bukaMapsEl){ bukaMapsEl.href = (tokoPengaturan.link_maps && tokoPengaturan.link_maps !== '-') ? tokoPengaturan.link_maps : 'https://www.google.com/maps?q=' + encodeURIComponent(tokoPengaturan.alamat || ''); }
    var fotoEl = document.getElementById('heroFotoToko');
