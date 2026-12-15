@@ -707,6 +707,20 @@
       <button class="btn-pilih" type="button" onclick="pilihBayar('Transfer Bank')">🏦 Transfer Bank</button>
       <button class="btn-pilih" type="button" onclick="pilihBayar('QRIS')">📱 QRIS</button>
     </div>
+<div id="boxKonfirmasiTransfer" style="display:none;">
+      <div class="admin-card" style="text-align:left;">
+        <h2 style="margin:0 0 6px;">Konfirmasi Pembayaran Transfer</h2>
+        <p id="teksKonfirmasiTransfer" style="font-size:14px;margin:0 0 10px;">-</p>
+        <label>Upload Bukti Transfer (foto struk / screenshot m-banking)</label>
+        <input id="buktiTransferInput" type="file" accept="image/*" onchange="pilihBuktiTransfer(this)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:12px;font-size:13px;">
+        <img id="buktiTransferPreview" alt="Preview Bukti Transfer" style="display:none;width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px;">
+        <p id="statusBuktiTransfer" style="font-size:13px;color:#888;margin:8px 0 12px;">Belum ada bukti transfer. Upload dulu.</p>
+        <div style="display:flex;gap:8px;">
+          <button id="btnKonfirmasiTransfer" class="btn-utama hijau" type="button" onclick="konfirmasiSudahTransfer()" disabled style="flex:1;opacity:.5;cursor:not-allowed;">✅ Konfirmasi Pembayaran</button>
+          <button class="btn-utama" type="button" onclick="batalKonfirmasiTransfer()" style="flex:1;background:#eee;color:#222;">Batal / Ganti Pembayaran</button>
+        </div>
+      </div>
+    </div>
     <div id="boxStruk" style="display:none;">
       <div class="struk" id="txtStruk"></div>
       <button class="btn-utama" type="button" onclick="cetakStruk()">🖨️ Print / Simpan PDF</button>
@@ -753,6 +767,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 var SUPABASE_URL = 'https://kuwbwpxaflhvivnoxaug.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_5lrTD_2dutLlAXRrd8OfxA_oL9Tt8i3';
@@ -950,10 +965,114 @@ function cetakStruk(){
   w.document.write('<!DOCTYPE html><html><head><title>Struk ' + ckOrderId + '</title><style>body{font-family:Arial,sans-serif;margin:0;padding:16px;color:#222;} .struk-head{background:#D32F2F;color:#fff;padding:16px;text-align:center;} .struk-head b{font-size:18px;} .struk-body{padding:16px;} .struk-seksi{font-size:11px;font-weight:800;color:#D32F2F;margin:14px 0 6px;} .struk-baris{display:flex;justify-content:space-between;gap:12px;padding:4px 0;} table{width:100%;border-collapse:collapse;} th{text-align:left;color:#888;border-bottom:1px solid #ddd;padding:6px 0;} td{padding:8px 0;border-bottom:1px dashed #ddd;} td:last-child,th:last-child{text-align:right;} .struk-total{border-top:2px solid #222;margin-top:10px;padding-top:10px;font-weight:800;} @media print{ button{display:none;} }</style></head><body><div>' + isi + '</div><div style="text-align:center;margin-top:12px;"><button onclick="window.print()">Print / Simpan PDF</button></div></body></html>');
   w.document.close();
 }
+var ckBayarTertunda = '';
+var ckSudahKonfirmasiTransfer = false;
+var ckBuktiTransferData = '';
+var ckBuktiTransferUrl = '';
+var ckBuktiTerverifikasi = false;
+function nomorRekeningTargetTransfer(){
+  var daftar = (typeof daftarRekeningBank !== 'undefined' ? daftarRekeningBank : parseRekeningBank(tokoPengaturan.rekening_bank));
+  for(var i = 0; i < daftar.length; i++){ if(ckBayarTertunda && ckBayarTertunda.indexOf(daftar[i].nomor) >= 0){ return daftar[i]; } }
+  return null;
+}
+async function pilihBuktiTransfer(input){
+  var file = input.files && input.files[0];
+  var btnKonf = document.getElementById('btnKonfirmasiTransfer');
+  var stBukti = document.getElementById('statusBuktiTransfer');
+  if(btnKonf){ btnKonf.disabled = true; btnKonf.style.opacity = '.5'; btnKonf.style.cursor = 'not-allowed'; }
+  ckBuktiTerverifikasi = false;
+  ckBuktiTransferData = '';
+  if(!file){ if(stBukti){ stBukti.textContent = 'Belum ada bukti transfer. Upload dulu.'; stBukti.style.color = '#888'; } return; }
+  if(stBukti){ stBukti.textContent = 'Memindai foto bukti transfer... tunggu 5-15 detik, jangan tutup halaman ini.'; stBukti.style.color = '#888'; }
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var img = new Image();
+    img.onload = async function(){
+      var maxBukti = 1200;
+      var skalaBukti = Math.min(1, maxBukti / Math.max(img.width, img.height));
+      var canvasBukti = document.createElement('canvas');
+      canvasBukti.width = Math.round(img.width * skalaBukti); canvasBukti.height = Math.round(img.height * skalaBukti);
+      canvasBukti.getContext('2d').drawImage(img, 0, 0, canvasBukti.width, canvasBukti.height);
+      ckBuktiTransferData = canvasBukti.toDataURL('image/jpeg', 0.8);
+      var prevBukti = document.getElementById('buktiTransferPreview');
+      if(prevBukti){ prevBukti.src = ckBuktiTransferData; prevBukti.style.display = 'block'; }
+      if(typeof Tesseract === 'undefined'){ if(stBukti){ stBukti.textContent = 'OCR gagal dimuat. Cek internet, lalu upload ulang foto yang jelas.'; stBukti.style.color = '#D32F2F'; } return; }
+      var daftarCek = (typeof daftarRekeningBank !== 'undefined' ? daftarRekeningBank : parseRekeningBank(tokoPengaturan.rekening_bank));
+      if(!daftarCek.length){ if(stBukti){ stBukti.textContent = 'Owner belum daftarkan nomor rekening di Admin - Akun. Tombol tidak bisa nyala. Hubungi owner / pakai QRIS.'; stBukti.style.color = '#D32F2F'; } return; }
+      try{
+        var hasilOcr = await Tesseract.recognize(ckBuktiTransferData, 'eng');
+        var teksOcr = (hasilOcr && hasilOcr.data && hasilOcr.data.text) ? hasilOcr.data.text : '';
+        var angkaOcr = teksOcr.replace(/[^0-9]/g, '');
+        var target = nomorRekeningTargetTransfer();
+        var daftarUji = target ? [target] : daftarCek;
+        var ketemu = null;
+        for(var j = 0; j < daftarUji.length; j++){
+          var nomorBersih = String(daftarUji[j].nomor || '').replace(/[^0-9]/g, '');
+          if(nomorBersih && nomorBersih.length >= 5 && angkaOcr.indexOf(nomorBersih) >= 0){ ketemu = daftarUji[j]; break; }
+        }
+        if(ketemu){
+          ckBuktiTerverifikasi = true;
+          if(btnKonf){ btnKonf.disabled = false; btnKonf.style.opacity = '1'; btnKonf.style.cursor = 'pointer'; }
+          if(stBukti){ stBukti.textContent = 'Nomor rekening ' + ketemu.nomor + ' (' + ketemu.bank + ') terdeteksi di foto. Tombol Konfirmasi Pembayaran sudah menyala.'; stBukti.style.color = '#2E7D32'; }
+        } else {
+          if(stBukti){ stBukti.textContent = 'Nomor rekening owner tidak terdeteksi di foto ini. Pastikan foto struk jelas, nomor rekening tidak terpotong, lalu upload ulang. Tombol masih mati.'; stBukti.style.color = '#D32F2F'; }
+        }
+      }catch(err){
+        if(stBukti){ stBukti.textContent = 'Gagal memindai foto. Cek internet, lalu upload ulang foto yang lebih jelas.'; stBukti.style.color = '#D32F2F'; }
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function konfirmasiSudahTransfer(){
+  if(!ckBayarTertunda){ alert('Pilih Transfer Bank dulu.'); return; }
+  if(!ckBuktiTerverifikasi){ alert('Upload bukti transfer dulu, sampai nomor rekening owner terdeteksi dan tombol menyala.'); return; }
+  var vSimpan = ckBayarTertunda;
+  ckBayarTertunda = '';
+  document.getElementById('boxKonfirmasiTransfer').style.display = 'none';
+  ckSudahKonfirmasiTransfer = true;
+  pilihBayar(vSimpan);
+  ckSudahKonfirmasiTransfer = false;
+}
+function batalKonfirmasiTransfer(){
+  ckBayarTertunda = '';
+  ckBayar = '';
+  ckBuktiTransferData = '';
+  ckBuktiTransferUrl = '';
+  ckBuktiTerverifikasi = false;
+  document.getElementById('ckBayarAwal').value = '';
+  document.getElementById('boxKonfirmasiTransfer').style.display = 'none';
+  document.getElementById('boxStruk').style.display = 'none';
+  document.getElementById('opsiBayar').style.display = 'block';
+}
 function pilihBayar(v){
+  if(v && v.indexOf('Transfer Bank') === 0 && !ckSudahKonfirmasiTransfer){
+    var menuKonf = document.getElementById('ckMenu').value;
+    var porsiKonf = parseInt(document.getElementById('ckPorsi').value.trim()) || 0;
+    var menuObjKonf = daftarMenu.find(function(m){ return m.nama === menuKonf; });
+    var hargaKonf = menuObjKonf ? hargaDiskonMenu(menuObjKonf) : 0;
+    var totalKonf = (hargaKonf * porsiKonf) + ckOngkir;
+    ckBayarTertunda = v;
+    ckBuktiTransferData = '';
+    ckBuktiTransferUrl = '';
+    ckBuktiTerverifikasi = false;
+    document.getElementById('ckBayarAwal').value = v;
+    document.getElementById('opsiBayar').style.display = 'none';
+    document.getElementById('boxStruk').style.display = 'none';
+    document.getElementById('teksKonfirmasiTransfer').textContent = 'Transfer ke: ' + v + ' | Pengiriman: ' + (ckAntar || '-') + ' | Total yang harus ditransfer: Rp ' + totalKonf.toLocaleString('id-ID');
+    var inpBukti = document.getElementById('buktiTransferInput'); if(inpBukti){ inpBukti.value = ''; }
+    var prevBukti = document.getElementById('buktiTransferPreview'); if(prevBukti){ prevBukti.style.display = 'none'; prevBukti.src = ''; }
+    var stBukti = document.getElementById('statusBuktiTransfer'); if(stBukti){ stBukti.textContent = 'Belum ada bukti transfer. Upload dulu.'; stBukti.style.color = '#888'; }
+    var btnKonf = document.getElementById('btnKonfirmasiTransfer'); if(btnKonf){ btnKonf.disabled = true; btnKonf.style.opacity = '.5'; btnKonf.style.cursor = 'not-allowed'; }
+    document.getElementById('boxKonfirmasiTransfer').style.display = 'block';
+    document.getElementById('boxKonfirmasiTransfer').scrollIntoView({behavior:'smooth'});
+    return;
+  }
   ckBayar=v;
   document.getElementById('ckBayarAwal').value=v;
   document.getElementById('opsiBayar').style.display='none';
+  document.getElementById('boxKonfirmasiTransfer').style.display='none';
   var nama=document.getElementById('ckNama').value.trim();
   var wa=document.getElementById('ckWA') ? document.getElementById('ckWA').value.trim() : '';
   var alamat=document.getElementById('ckAlamat').value.trim()||'-';
@@ -1597,7 +1716,7 @@ function filterPesananLaporan(){
     return tgl >= batas && tgl <= hariIni;
   });
 }
-var tokoPengaturan = {nama_toko:'ANALOG KOMPUTER', jam_buka:'16.00 - 22.00 WIB', alamat:'Perumahan Grand Rajasanagara R1-162, Buah Batu', link_maps:'https://maps.app.goo.gl/5ng2FMF69AYzY9cc9?g_st=aw', wa_toko:'0813-2168-8058', status_toko:'Buka', logo_url:'', logo_admin_url:'', tiktok:'', facebook:'', instagram:''};
+var tokoPengaturan = {nama_toko:'ANALOG KOMPUTER', jam_buka:'16.00 - 22.00 WIB', alamat:'Perumahan Grand Rajasanagara R1-162, Buah Batu', link_maps:'https://maps.app.goo.gl/5ng2FMF69AYzY9cc9?g_st=aw', wa_toko:'0813-2168-8058', status_toko:'Buka', logo_url:'', logo_admin_url:'', tiktok:'', facebook:'',  instagram:'', rekening_bank:'[]'};
 function waAngkaToko(){
   return normalisasiWA(tokoPengaturan.wa_toko) || '6281321688058';
 }
@@ -1657,13 +1776,97 @@ if(sosIg){ if(tokoPengaturan.instagram){ sosIg.href = tokoPengaturan.instagram; 
     if(tokoPengaturan.logo_admin_url){ logoCustomerImg.src = tokoPengaturan.logo_admin_url; logoCustomerImg.style.display = 'block'; logoCustomerBox.classList.add('pakai-gambar'); }
     else { logoCustomerImg.src = ''; logoCustomerImg.style.display = 'none'; logoCustomerBox.classList.remove('pakai-gambar'); }
   }
+  daftarRekeningBank = parseRekeningBank(tokoPengaturan.rekening_bank);
+  isiOpsiPembayaranCheckout();
+}
+var daftarRekeningBank = [];
+function parseRekeningBank(v){
+  if(Array.isArray(v)){ return v.filter(function(x){ return x && x.bank && x.nomor && x.pemilik; }); }
+  if(typeof v === 'string' && v.trim()){
+    try{ var pj = JSON.parse(v); if(Array.isArray(pj)){ return pj.filter(function(x){ return x && x.bank && x.nomor && x.pemilik; }); } }catch(e){}
+  }
+  return [];
+}
+function teksRekeningBank(r){
+  return 'Transfer Bank - ' + r.bank + ' ' + r.nomor + ' a.n. ' + r.pemilik;
+}
+function renderRekeningBankAdmin(){
+  var box = document.getElementById('daftarRekeningBankAdmin');
+  if(!box){ return; }
+  if(!daftarRekeningBank.length){ box.innerHTML = '<small style="color:#888;">Belum ada rekening. Isi 3 kolom di atas, lalu klik + Tambah Rekening, lalu klik Simpan.</small>'; return; }
+  box.innerHTML = daftarRekeningBank.map(function(r, i){
+    return '<div style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #ddd;border-radius:10px;margin-bottom:6px;"><span style="flex:1;font-size:13px;">' + escapeForumTeks(teksRekeningBank(r)) + '</span><button class="admin-btn-kecil" type="button" onclick="hapusRekeningBankAdmin(' + i + ')">Hapus</button></div>';
+  }).join('');
+}
+function tambahRekeningBankAdmin(){
+  var bank = document.getElementById('akunBankNama') ? document.getElementById('akunBankNama').value.trim().slice(0, 50) : '';
+  var nomor = document.getElementById('akunBankNomor') ? document.getElementById('akunBankNomor').value.trim().slice(0, 50) : '';
+  var pemilik = document.getElementById('akunBankPemilik') ? document.getElementById('akunBankPemilik').value.trim().slice(0, 50) : '';
+  if(!bank || !nomor || !pemilik){ alert('Isi 3 kolom dulu: Nama Bank / E-Wallet, Nomor Rekening / Nomor E-Wallet, dan Nama Pemilik.'); return; }
+  daftarRekeningBank.push({bank:bank, nomor:nomor, pemilik:pemilik});
+  tokoPengaturan.rekening_bank = JSON.stringify(daftarRekeningBank || []);
+  document.getElementById('akunBankNama').value = '';
+  document.getElementById('akunBankNomor').value = '';
+  document.getElementById('akunBankPemilik').value = '';
+  renderRekeningBankAdmin();
+}
+function hapusRekeningBankAdmin(i){
+  daftarRekeningBank.splice(i, 1);
+  tokoPengaturan.rekening_bank = JSON.stringify(daftarRekeningBank || []);
+  renderRekeningBankAdmin();
+}
+async function simpanRekeningBankAdmin(){
+  if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ alert('Supabase belum siap'); return; }
+  var teksSimpan = JSON.stringify(daftarRekeningBank || []);
+  var res = await supabaseClient.from('pengaturan').upsert([{id:1, rekening_bank:teksSimpan}]);
+  if(res.error && String(res.error.message || '').indexOf('rekening_bank') >= 0){ alert('Gagal simpan rekening: kolom rekening_bank belum ada di Supabase. Jalankan PATCH 0 dulu, lalu Simpan lagi.'); return; }
+  if(res.error){ alert('Gagal simpan rekening: ' + res.error.message); return; }
+  tokoPengaturan.rekening_bank = teksSimpan;
+  isiOpsiPembayaranCheckout();
+  alert('Rekening Bank / E-Wallet tersimpan. Sekarang sudah muncul di Checkout - Pembayaran.');
+}
+function isiOpsiPembayaranCheckout(){
+  var sel = document.getElementById('ckBayarAwal');
+  if(sel){
+    var nilaiLama = sel.value;
+    var htmlSel = '<option value="">-- Klik untuk pilih pembayaran --</option>';
+    if(!daftarRekeningBank.length){ htmlSel += '<option value="Transfer Bank">Transfer Bank</option>'; }
+    else {
+      daftarRekeningBank.forEach(function(r){
+        var teks = teksRekeningBank(r);
+        htmlSel += '<option value="' + teks.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">' + escapeForumTeks(teks) + '</option>';
+      });
+    }
+    htmlSel += '<option value="QRIS">QRIS</option>';
+    sel.innerHTML = htmlSel;
+    if(nilaiLama){ sel.value = nilaiLama; }
+  }
+  var box = document.getElementById('opsiBayar');
+  if(box){
+    var htmlBox = '';
+    if(!daftarRekeningBank.length){ htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayar(\'Transfer Bank\')">🏦 Transfer Bank</button>'; }
+    else {
+      daftarRekeningBank.forEach(function(r, i){
+        htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayarRekening(' + i + ')">🏦 ' + escapeForumTeks(teksRekeningBank(r)) + '</button>';
+      });
+    }
+    htmlBox += '<button class="btn-pilih" type="button" onclick="pilihBayar(\'QRIS\')">📱 QRIS</button>';
+    box.innerHTML = htmlBox;
+  }
+}
+function pilihBayarRekening(i){
+  var r = (daftarRekeningBank || [])[i];
+  if(!r){ alert('Rekening tidak ditemukan. Refresh dulu.'); return; }
+  if(!daftarRekeningBank.length){ daftarRekeningBank = parseRekeningBank(tokoPengaturan.rekening_bank); r = daftarRekeningBank[i]; }
+  if(!r){ alert('Rekening tidak ditemukan.'); return; }
+  pilihBayar(teksRekeningBank(r));
 }
 async function muatPengaturanToko(){
   try{
     if(typeof supabaseClient === 'undefined' || !supabaseClient.from){ terapkanPengaturanToko(); return; }
     var res = await supabaseClient.from('pengaturan').select('*').eq('id', 1).maybeSingle();
     if(!res.error && res.data){
-tokoPengaturan = {nama_toko:res.data.nama_toko || tokoPengaturan.nama_toko, jam_buka:res.data.jam_buka || tokoPengaturan.jam_buka, alamat:res.data.alamat || tokoPengaturan.alamat, link_maps:res.data.link_maps || tokoPengaturan.link_maps, wa_toko:res.data.wa_toko || tokoPengaturan.wa_toko, status_toko:res.data.status_toko || 'Buka', logo_url:res.data.logo_url || '', logo_admin_url:res.data.logo_admin_url || '', tiktok:res.data.tiktok || '', facebook:res.data.facebook || '', instagram:res.data.instagram || ''};
+tokoPengaturan = {nama_toko:res.data.nama_toko || tokoPengaturan.nama_toko, jam_buka:res.data.jam_buka || tokoPengaturan.jam_buka, alamat:res.data.alamat || tokoPengaturan.alamat, link_maps:res.data.link_maps || tokoPengaturan.link_maps, wa_toko:res.data.wa_toko || tokoPengaturan.wa_toko, status_toko:res.data.status_toko || 'Buka', logo_url:res.data.logo_url || '', logo_admin_url:res.data.logo_admin_url || '', tiktok:res.data.tiktok || '', facebook:res.data.facebook || '', instagram:res.data.instagram || '', rekening_bank:res.data.rekening_bank || tokoPengaturan.rekening_bank || '[]'};
     }
   }catch(e){}
   terapkanPengaturanToko();
@@ -1716,10 +1919,10 @@ async function simpanPengaturanAdmin(){
     var pubLogoAdmin = supabaseClient.storage.from('menu-foto').getPublicUrl(logoAdminFileName);
     logoAdmin = pubLogoAdmin.data.publicUrl;
   }
-var dataBaru = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, tiktok:tiktok, facebook:facebook, instagram:instagram};
+var dataBaru = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, tiktok:tiktok, facebook:facebook, instagram:instagram, rekening_bank:tokoPengaturan.rekening_bank || '[]'};
   var res = await supabaseClient.from('pengaturan').upsert([dataBaru]);
   if(res.error && (String(res.error.message || '').indexOf('column') >= 0 || String(res.error.message || '').indexOf('facebook') >= 0 || String(res.error.message || '').indexOf('tiktok') >= 0 || String(res.error.message || '').indexOf('instagram') >= 0)){
-    var dataTanpaSosmed = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin};
+    var dataTanpaSosmed = {id:1, nama_toko:nama, jam_buka:jam, alamat:alamat, link_maps:maps || tokoPengaturan.link_maps || '-', wa_toko:wa, status_toko:status, logo_url:logo, logo_admin_url:logoAdmin, rekening_bank:tokoPengaturan.rekening_bank || '[]'};
     res = await supabaseClient.from('pengaturan').upsert([dataTanpaSosmed]);
     if(!res.error){ alert('Pengaturan utama tersimpan, tapi link TikTok / Facebook / Instagram belum tersimpan karena kolomnya belum ada di Supabase. Jalankan SQL tambah kolom di Supabase, lalu Simpan lagi.'); }
   }
@@ -1815,6 +2018,7 @@ async function renderAdminDashboard(){
       '<span>' + (p.menu || '-') + ' x ' + (p.porsi||0) + ' • Total: Rp ' + (parseInt(p.total_bayar)||0).toLocaleString('id-ID') + ' • ' + (p.pengiriman || '-') + ' • Kurir: ' + (p.kurir || '-') + ' • ' + (p.layanan || '-') + ' • ' + (p.berat_gram || 0) + ' gram • Zona: ' + (p.zona || '-') + ' • ' + (p.pembayaran || '-') + '</span><br>' +
       '<small>Alamat: ' + (p.alamat || '-') + ' • Maps: ' + (p.link_maps || '-') + '</small><br>' +
       (p.struk_pdf_url && p.struk_pdf_url !== '-' ? '<a class="admin-btn-kecil" href="' + p.struk_pdf_url + '" target="_blank" style="display:inline-block;text-decoration:none;background:#D32F2F;color:#fff;">📄 Lihat Struk PDF</a>' : '<small style="color:#888;">Struk PDF tidak tersedia</small>') +
+      (p.bukti_transfer && p.bukti_transfer !== '-' ? '<a class="admin-btn-kecil" href="' + p.bukti_transfer + '" target="_blank" style="display:inline-block;text-decoration:none;background:#2E7D32;color:#fff;">🧾 Lihat Bukti Transfer</a>' : '<small style="color:#888;">Bukti Transfer tidak ada</small>') +
       '<button class="admin-btn-kecil" type="button" ' + ((p.status === 'Diproses' || p.status === 'Diantar / Siap Diambil' || p.status === 'Selesai' || p.status === 'Dibatalkan') ? 'disabled style="opacity:.5;cursor:not-allowed;"' : '') + ' onclick="ubahStatusPesanan(' + p.id + ', \'Diproses\')">Diproses</button>' +
       '<button class="admin-btn-kecil" type="button" ' + ((p.status === 'Diantar / Siap Diambil' || p.status === 'Selesai' || p.status === 'Dibatalkan') ? 'disabled style="opacity:.5;cursor:not-allowed;"' : '') + ' onclick="ubahStatusPesanan(' + p.id + ', \'Diantar / Siap Diambil\')">Diantar / Siap Diambil</button>' +
       '<button class="admin-btn-kecil" type="button" ' + ((p.status === 'Selesai' || p.status === 'Dibatalkan') ? 'disabled style="opacity:.5;cursor:not-allowed;"' : '') + ' onclick="ubahStatusPesanan(' + p.id + ', \'Selesai\')">Selesai</button>' +
@@ -1962,8 +2166,17 @@ async function renderAdminDashboard(){
     '<div class="admin-card"><h2>Ganti PIN Pengaturan & Akun</h2><p>PIN ini untuk buka Tab Pengaturan dan Tab Akun. Jangan bagikan ke siapa pun. PIN disimpan di Supabase, bukan di kode.</p>' +
     '<div class="admin-form"><label>PIN Baru (4-6 angka)</label><input id="akunPinBaru" type="password" inputmode="numeric" placeholder="PIN baru">' +
     '<label>Ulangi PIN Baru</label><input id="akunPinUlang" type="password" inputmode="numeric" placeholder="Ulangi PIN baru">' +
-    '<button class="btn-utama" type="button" onclick="gantiPinSensitifAdmin()" style="margin-top:14px;">Simpan PIN Baru</button></div></div>';
+    '<button class="btn-utama" type="button" onclick="gantiPinSensitifAdmin()" style="margin-top:14px;">Simpan PIN Baru</button></div></div>' +
+    '<div class="admin-card"><h2>Rekening Bank / E-Wallet</h2><p>Isi 3 kolom ini, klik + Tambah Rekening, bisa tambah lebih dari 1. Yang sudah disimpan di sini akan muncul di Checkout - Pembayaran - Transfer Bank.</p>' +
+    '<div class="admin-form"><label>Nama Bank / E-Wallet (tulis manual)</label><input id="akunBankNama" type="text" placeholder="Contoh: BCA / DANA / GoPay">' +
+    '<label>Nomor Rekening / Nomor E-Wallet (tulis manual)</label><input id="akunBankNomor" type="text" placeholder="Contoh: 1234567890">' +
+    '<label>Nama Pemilik Rekening Bank / E-Wallet (tulis manual)</label><input id="akunBankPemilik" type="text" placeholder="Contoh: Budi Santoso">' +
+    '<button class="btn-utama" type="button" onclick="tambahRekeningBankAdmin()" style="margin-top:10px;">+ Tambah Rekening</button>' +
+    '<div id="daftarRekeningBankAdmin" style="margin-top:12px;"></div>' +
+    '<button class="btn-utama hijau" type="button" onclick="simpanRekeningBankAdmin()" style="margin-top:12px;">Simpan Rekening Bank / E-Wallet</button></div></div>';
   document.getElementById('adminPanelAkun').innerHTML = htmlAkun;
+  if(!daftarRekeningBank.length){ daftarRekeningBank = parseRekeningBank(tokoPengaturan.rekening_bank); }
+  renderRekeningBankAdmin();
   pindahTabAdmin(adminTabAktif, true);
 }
 var fotoAdminFile = null;
@@ -2427,13 +2640,13 @@ function tampilHalamanDetail(namaOnly,harga,desk,foto,stok,fotos,beratGram,warna
   var beratDetail = parseInt(beratGram) || 0;
   var beratEl = document.getElementById('detailBerat');
   if(!beratEl){ beratEl = document.createElement('div'); beratEl.id = 'detailBerat'; beratEl.className = 'detail-stok-full'; beratEl.style.color = '#555'; stokEl.parentNode.insertBefore(beratEl, stokEl.nextSibling); }
-  if(beratDetail > 0){ beratEl.textContent = 'Berat: ' + beratDetail.toLocaleString('id-ID') + ' gram • Dasar estimasi ongkos kirim'; beratEl.style.display = 'block'; } else { beratEl.textContent = ''; beratEl.style.display = 'none'; }
+  if(beratDetail > 0){ beratEl.textContent = 'Berat: ' + beratDetail.toLocaleString('id-ID') + ' gram '; beratEl.style.display = 'block'; } else { beratEl.textContent = ''; beratEl.style.display = 'none'; }
   detailWarnaTersedia = parseWarnaList(warnaList);
   detailWarnaDipilih = [];
   ckWarnaDipilih = '';
   var warnaWrap = document.getElementById('detailWarnaWrap');
   if(!warnaWrap){ warnaWrap = document.createElement('div'); warnaWrap.id = 'detailWarnaWrap'; beratEl.parentNode.insertBefore(warnaWrap, beratEl.nextSibling); }
-  if(detailWarnaTersedia.length){ warnaWrap.innerHTML = '<div style="font-weight:700;font-size:14px;margin:10px 0 6px;">Pilih Warna (boleh lebih dari 1):</div><div style="display:flex;flex-wrap:wrap;gap:8px;">' + detailWarnaTersedia.map(function(w){ return '<button type="button" data-warna="' + w + '" onclick="pilihWarnaDetail(\'' + w + '\')" style="padding:8px 14px;border-radius:999px;border:1px solid #ddd;background:#fff;color:#222;font-weight:700;cursor:pointer;">' + w + '</button>'; }).join('') + '</div><small style="color:#888;font-size:12px;">Klik warna untuk pilih / batal pilih. Warna yang terpilih akan masuk struk.</small>'; warnaWrap.style.display = 'block'; } else { warnaWrap.innerHTML = ''; warnaWrap.style.display = 'none'; }
+  if(detailWarnaTersedia.length){ warnaWrap.innerHTML = '<div style="font-weight:700;font-size:14px;margin:10px 0 6px;">Pilih Warna Pesanan:</div><div style="display:flex;flex-wrap:wrap;gap:8px;">' + detailWarnaTersedia.map(function(w){ return '<button type="button" data-warna="' + w + '" onclick="pilihWarnaDetail(\'' + w + '\')" style="padding:8px 14px;border-radius:999px;border:1px solid #ddd;background:#fff;color:#222;font-weight:700;cursor:pointer;">' + w + '</button>'; }).join('') + '</div><small style="color:#888;font-size:12px;">Klik warna untuk pilih / batal pilih. Warna yang terpilih akan masuk struk.</small>'; warnaWrap.style.display = 'block'; } else { warnaWrap.innerHTML = ''; warnaWrap.style.display = 'none'; }
   var detailDeskEl = document.getElementById('detailDesk');
   detailDeskEl.textContent = desk || '-';
   detailDeskEl.style.whiteSpace = 'pre-line';
@@ -2825,6 +3038,15 @@ async function selesaikanPesanan(){
   } else {
     pesanGagalPdf = 'PDF gagal dibuat di HP (jsPDF tidak jalan).';
   }
+  ckBuktiTransferUrl = '';
+  if(ckBuktiTransferData){
+    try{
+      var blobBukti = await fetch(ckBuktiTransferData).then(function(r){ return r.blob(); });
+      var namaBukti = 'bukti-' + (ckOrderId || Date.now()) + '.jpg';
+      var upBukti = await supabaseClient.storage.from('bukti-transfer').upload(namaBukti, blobBukti);
+      if(!upBukti.error){ var pubBukti = supabaseClient.storage.from('bukti-transfer').getPublicUrl(namaBukti); ckBuktiTransferUrl = pubBukti.data.publicUrl; }
+    }catch(eBukti){ ckBuktiTransferUrl = ''; }
+  }
   await simpanPesananKeSupabase();
   if(pesanGagalPdf){
     alert('Pesanan tersimpan, TAPI Struk PDF gagal terkirim ke Admin: ' + pesanGagalPdf + ' | Jalankan PATCH 0 Supabase dulu, lalu ulangi pesanan test.');
@@ -2876,7 +3098,13 @@ async function selesaikanPesanan(){
   document.getElementById('opsiAntar').style.display='none';
   document.getElementById('boxBayar').style.display='none';
   document.getElementById('opsiBayar').style.display='none';
+  document.getElementById('boxKonfirmasiTransfer').style.display='none';
   document.getElementById('boxStruk').style.display='none';
+  ckBayarTertunda = '';
+  ckSudahKonfirmasiTransfer = false;
+  ckBuktiTransferData = '';
+  ckBuktiTransferUrl = '';
+  ckBuktiTerverifikasi = false;
   document.getElementById('halamanCheckout').style.display='none';
   document.querySelector('.wrapper').style.display='block';
   document.getElementById('menu').scrollIntoView({behavior:'smooth'});
@@ -2945,7 +3173,7 @@ async function simpanPesananKeSupabase(){
       pengiriman: ckAntar || '-', kurir: ckKurir || '-', layanan: ckLayanan || '-', berat_gram: ckBeratGram || 0, zona: ckZona || '-',
       jarak_km: ckJarakKm || 0, jarak_sumber: ckJarakSumber || '',
       ongkir: ckOngkir || 0, total_bayar: totalBayar, pembayaran: ckBayar || '-',
-      warna: (typeof ckWarnaDipilih !== 'undefined' && ckWarnaDipilih) ? ckWarnaDipilih : '-', status: 'Baru Masuk', struk_teks: teks, struk_pdf_url: ckStrukPdfUrl || '-'
+      warna: (typeof ckWarnaDipilih !== 'undefined' && ckWarnaDipilih) ? ckWarnaDipilih : '-', status: 'Baru Masuk', struk_teks: teks, struk_pdf_url: ckStrukPdfUrl || '-', bukti_transfer: ckBuktiTransferUrl || '-'
     }]);
     if(res.error){
       alert('Gagal tersimpan di Dashboard Admin: ' + res.error.message);
